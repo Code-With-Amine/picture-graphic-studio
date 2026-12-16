@@ -32,6 +32,15 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...but the template with variable NAMES only is meant to be committed
+!.env.example
+
+# Supabase CLI local state (project link, temp files) — keep migrations tracked
+/supabase/.temp/
+/supabase/.branches/
+
+# Third-party browser runtimes copied from node_modules by scripts/copy-vendor.mjs
+/public/vendor/
 
 # vercel
 .vercel

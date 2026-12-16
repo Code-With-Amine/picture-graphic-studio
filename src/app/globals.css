@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  /* ---- Picture Graphic Studio (dark tool) — unchanged ---- */
   --color-ink-950: #09090d;
   --color-ink-900: #0e0e14;
   --color-ink-850: #13131b;
@@ -17,18 +18,140 @@
   --color-saffron-400: #ffb627;
   --color-lagoon-500: #00a79d;
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* ---- StreamSphere brand ----
+     ink #17191E · paper #F5F1E8 · gold #D9B978 · sky #7896D4 · blush #E78B83
+     The "-deep" shades are the same hues darkened until they pass WCAG AA (4.5:1)
+     as text on paper; use the light shade for fills and the deep shade for type. */
+  --color-ink: #17191e;
+  --color-ink-soft: #23262d;
+  --color-ink-muted: #5b606b;
+  --color-paper: #f5f1e8;
+  --color-paper-white: #fbf9f4;
+  --color-paper-deep: #ebe5d6;
+  --color-paper-line: #ddd5c2;
+  --color-gold: #d9b978;
+  --color-gold-deep: #76571a;
+  --color-sky: #7896d4;
+  --color-sky-deep: #3f5fa6;
+  --color-blush: #e78b83;
+  --color-blush-deep: #b8443b;
+
+  --shadow-card: 0 1px 2px rgb(23 25 30 / 0.04), 0 8px 24px -12px rgb(23 25 30 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(23 25 30 / 0.05), 0 22px 40px -18px rgb(23 25 30 / 0.28);
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+}
+
+/* `inline` so each utility resolves the font variable where it is used — the
+   Geist variables only exist inside the Studio's wrapper. */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-cairo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+/* Keyboard focus is always visible; mouse clicks stay clean. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-sky-deep);
+  outline-offset: 2px;
+}
+
+/* Arabic copy (name_ar / description_ar) is set in Cairo, right-to-left. */
+[lang="ar"] {
+  font-family: var(--font-arabic);
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 80rem;
+  padding-inline: 1rem;
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Loading placeholder. */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-paper-deep) 25%, #f2ede0 50%, var(--color-paper-deep) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+  .animate-fade-up {
+    animation: none;
+  }
+}
+
+/* A faint paper grain keeps big flat areas from feeling digital. */
+.grain {
+  background-image: radial-gradient(rgb(23 25 30 / 0.035) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+/* ============================================================
+   Picture Graphic Studio (dark tool) — scope + existing rules
+   ============================================================ */
+.theme-studio {
+  color-scheme: dark;
   background: var(--color-ink-950);
   color: var(--color-fog-100);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Transparency checkerboard for the canvas stage */
