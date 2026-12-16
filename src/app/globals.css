@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #09090d;
+  --color-ink-900: #0e0e14;
+  --color-ink-850: #13131b;
+  --color-ink-800: #191922;
+  --color-ink-700: #23232f;
+  --color-ink-600: #30303e;
+  --color-fog-100: #eeedf5;
+  --color-fog-300: #b9b8c9;
+  --color-fog-500: #868599;
+  --color-iris-400: #9a82ff;
+  --color-iris-500: #7c5cff;
+  --color-iris-600: #6845f0;
+  --color-coral-500: #ff5a4e;
+  --color-saffron-400: #ffb627;
+  --color-lagoon-500: #00a79d;
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink-950);
+  color: var(--color-fog-100);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Transparency checkerboard for the canvas stage */
+.checker {
+  background-color: #1c1c25;
+  background-image:
+    linear-gradient(45deg, #262631 25%, transparent 25%),
+    linear-gradient(-45deg, #262631 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #262631 75%),
+    linear-gradient(-45deg, transparent 75%, #262631 75%);
+  background-size: 18px 18px;
+  background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+}
+
+/* Subtle dotted workspace backdrop */
+.workspace {
+  background-color: var(--color-ink-900);
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.045) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Range input styling */
+input[type="range"].studio-range {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-iris-500) 0%,
+    var(--color-iris-500) var(--fill, 50%),
+    var(--color-ink-600) var(--fill, 50%)
+  );
+  outline: none;
+}
+input[type="range"].studio-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-fog-100);
+  border: 3px solid var(--color-iris-500);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18);
+  cursor: grab;
+}
+input[type="range"].studio-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-fog-100);
+  border: 3px solid var(--color-iris-500);
+  cursor: grab;
+}
+input[type="range"].studio-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 5px rgba(124, 92, 255, 0.45);
+}
+
+@keyframes indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.progress-bar {
+  animation: indeterminate 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar { animation: none; }
+}
