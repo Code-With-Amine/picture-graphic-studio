@@ -46,10 +46,10 @@ export function ExportBar({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-ink-700 bg-ink-850/95 px-5 py-3.5 backdrop-blur">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-ink-700 bg-ink-850/95 px-4 py-3.5 backdrop-blur sm:px-5">
+      <div className="flex w-full items-center gap-3 sm:w-auto">
         <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-fog-500">Export</span>
-        <div className="w-[300px]">
+        <div className="w-full min-w-0 sm:w-[300px]">
           <Segmented<ExportFormat>
             label="Export format"
             value={format}
@@ -94,7 +94,7 @@ export function ExportBar({
         {format === "png" && <span className="text-[12px] text-fog-500">Transparent areas stay transparent</span>}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         {error && (
           <span role="alert" className="text-[12px] text-coral-500">
             {error}
