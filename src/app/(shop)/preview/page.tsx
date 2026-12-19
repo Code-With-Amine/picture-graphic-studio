@@ -15,9 +15,9 @@ export default function PreviewPage({ searchParams }: PageProps<"/preview">) {
   return (
     <div className="container-page py-10 sm:py-14">
       <header className="mb-8 max-w-3xl">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-deep">Preview studio</p>
-        <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">Try it in your space</h1>
-        <p className="mt-3 text-lg leading-relaxed text-ink-muted text-pretty">
+        <p className="eyebrow eyebrow-rule mb-3">Preview studio</p>
+        <h1 className="h-display text-[2.6rem] leading-[1.02] text-balance sm:text-6xl">Try it in your space</h1>
+        <p className="mt-4 text-lg leading-relaxed text-ink-muted text-pretty">
           Add a photo of your wall, bedroom, laptop or phone. We&apos;ll find a good spot, place your pick there and match the room&apos;s light and shadows. Nudge it, resize it,
           tilt it to fit — then order what you love.
         </p>

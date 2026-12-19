@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, SparkleIcon } from "@/components/ui/icons";
-import type { StudioGraphic } from "@/components/studio/Studio";
+import type { StudioGraphic } from "@/lib/creator/graphic";
 import { newCustomKey, useCart } from "@/lib/cart/store";
 import type { CartProductType, NewCartLine } from "@/lib/cart/types";
 import { renderShareable } from "@/lib/create/share";
@@ -29,7 +29,7 @@ type Message = { tone: "ok" | "warn"; text: string };
  * Nothing is sent anywhere from here: it adds a line to the browser cart, and the customer places the
  * order by pressing Send in WhatsApp themselves.
  */
-export function PersonalOrder({ graphic, templates }: { graphic: StudioGraphic | null; templates: Templates }) {
+export function PersonalOrder({ graphic, templates, embedded = false }: { graphic: StudioGraphic | null; templates: Templates; embedded?: boolean }) {
   const { dispatch } = useCart();
   const ids = { size: useId(), sizeText: useId(), note: useId(), noteHint: useId() };
 
@@ -102,11 +102,11 @@ export function PersonalOrder({ graphic, templates }: { graphic: StudioGraphic |
   }
 
   return (
-    <section aria-labelledby="print-heading" className="mt-8 rounded-3xl bg-paper-white p-5 ring-1 ring-ink/5 sm:p-8">
+    <section aria-labelledby="print-heading" className={embedded ? "bg-paper-white p-5 sm:p-8" : "mt-8 rounded-3xl bg-paper-white p-5 ring-1 ring-ink/5 sm:p-8"}>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-12">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-deep">Make it real</p>
-          <h2 id="print-heading" className="mt-2 font-display text-2xl font-extrabold tracking-tight text-balance sm:text-3xl">
+          <h2 id="print-heading" className="h-section mt-2 text-3xl text-balance sm:text-4xl">
             Order it as a personalised print
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-muted text-pretty">

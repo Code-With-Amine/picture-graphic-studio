@@ -84,7 +84,7 @@ If the CLI asks for the **database password**, type it in your terminal when pro
 
 ## What runs where
 
-- **Browser only:** the vector pipeline (Web Worker), the preview studio (canvas compositing, surface detection, OpenCV.js on demand), the cart (localStorage). Photos and graphics stay on the customer's device.
+- **Browser only:** the Creator Studio's vector engine (Web Worker, projects in IndexedDB), the preview studio (canvas compositing, surface detection, OpenCV.js on demand), the cart (localStorage). Photos and graphics stay on the customer's device.
 - **Supabase (public key):** the catalogue (RLS lets the public read only published products and active variants), live price checks at checkout, and **optional, opt‑in** uploads of a room preview or a graphic to the insert‑only `customer-previews` bucket.
 - **Supabase (administrator session):** every write — products, variants, images, taxonomy, settings, uploads — through RPC functions and storage policies that require an administrator.
 
@@ -114,20 +114,45 @@ The customer's room photo is separate from the print artwork: artwork comes from
 
 ---
 
-## Create your own artwork (`/create`)
+## Creator Studio (`/create`)
 
-The original Picture Graphic Studio, now inside the shop. `src/lib/pipeline/core.ts` (pure TypeScript, no DOM):
+A full-screen workspace (its own route group, `src/app/(studio)/`) that turns a picture into clean, editable vector art. Everything runs in the browser with free, open-source code: no picture is uploaded, there is no paid API, subscription or model download, and it keeps working offline once loaded.
 
-1. **Upscale** to a working size in ≤2× steps (in the worker, via `OffscreenCanvas`).
-2. **Light denoise** (removes JPEG blocks and grain).
-3. **Edge detection**: blended in‑between pixels at shape edges are found and set aside, so they can't create halo colours.
-4. **Colour reduction**: k‑means++ on flat areas only (*Original colors*), or snapping to your palette (*Brand palette*).
-5. **Region growing**: edge pixels join the neighbouring shape they're closest to in colour.
-6. **Despeckle**: a 3×3 majority filter removes stray pixels.
-7. **Label smoothing**: each colour region is blurred as its own mask and pixels keep the winning region, so stair‑steps become round curves with no new colours.
-8. **Vector tracing** with [imagetracerjs](https://github.com/jankovicsandras/imagetracerjs) (public domain), grouped by colour, largest first.
+**The workflow**
 
-Framing (aspect ratio, crop or fit, padding, background) is pure vector maths in `src/lib/svg/frame.ts`, so changing the ratio never re‑traces. Exports (`src/lib/export/exporters.ts`): **SVG**, **PDF** (true vector via `jspdf` + `svg2pdf.js`), **PNG** and **JPEG** at 1×–4×.
+1. **Open** a picture: drop it, choose it, paste it (`Ctrl+V`), reopen a recent project, or try a built-in sample. Oversized files are refused from their header (40 MB / 120 megapixels) before the browser tries to decode them. EXIF rotation and colour profiles are honoured and transparency is kept.
+2. **Crop** (`C`, optional) happens *before* anything is processed, so the engine only works on the part you keep.
+3. **Adjust.** The studio analyses the picture (flat artwork or photo? transparent? noisy? an enlarged pixel grid?) and picks an *artwork type* for you. Override it with Logo, Flat illustration, Sticker, Icon, Drawing / sketch, Detailed illustration or Photo; a preset only moves the sliders, it never hides one. Every control acts on the real pipeline: **Colour** (palette mode, maximum colours, colour reduction, custom palette), **Detail**, **Geometry** (smoothness, corners, simplification, shape recognition), **Clean-up** (noise, speckles, gap filling, lighting) and **Transparency** (keep, flatten, remove background). Unsupported controls are switched off, with a note, when the *Classic* engine is selected.
+4. **Compare** with a slider, side by side, original only or vector only; zoom and pan, a pixel inspector (original colour, vector colour and the difference under the cursor), checkerboard / dark / light backgrounds, focus mode (`F`) and full screen.
+5. **Canvas.** Square, social, poster and A‑series ratios, fit or fill, margin, backdrop colour (or transparent) and a safe‑margin guide. This is pure vector maths in `src/lib/svg/frame.ts`: changing the canvas never re‑traces.
+6. **Export** to **SVG** (grouped by colour, editable paths), **PDF** (true vector via `jspdf` + `svg2pdf.js`), **PNG** (transparent) or **JPEG**, at screen size or a print size (cm / mm / in, 150–600 dpi). After saving, the studio opens the finished file and reports what it found: valid SVG markup, PDF page size and vector operators, PNG alpha and dpi, JPEG decoding. A passing report means the file is well formed; it does not promise that a printer's workflow will accept it.
+
+Projects (the picture, your choices and the canvas) are saved automatically to this browser's IndexedDB (`src/lib/creator/projects.ts`) and listed under **Projects** and on the start screen. Nothing is uploaded.
+
+**Ready for community features, without building them yet.** The studio talks to three small seams, so accounts, a portfolio, publishing or a marketplace can be added without touching the engine or the UI:
+
+- `ProjectStore` (`src/lib/creator/projects.ts`): list / load / save / remove a project. Today it is `localProjectStore` (IndexedDB); a cloud store implements the same interface.
+- `StudioGraphic` (`src/lib/creator/graphic.ts`): the finished, framed vector graphic (SVG markup, size, base name, backdrop). The print‑order panel already consumes it; a future “publish” step would too.
+- `exportGraphic` (`src/lib/export/exporters.ts`): SVG / PDF / PNG / JPEG from that same SVG, plus `validate.ts` to inspect the result.
+
+**The engine (`src/lib/vector/`)** is plain TypeScript with no DOM access, so it runs in a Web Worker in the app and in Node in the tests:
+
+```
+decode ▸ analyse ▸ prepare ▸ colours ▸ segment ▸ clean ▸ topology ▸ curves ▸ svg
+```
+
+- **decode** keeps a working copy of at most 4 megapixels and remembers the picture's true size, so the SVG is written in the picture's own pixels.
+- **analyse** reads histograms and finite differences (no models) to suggest the artwork type and palette size.
+- **prepare** recovers the real pixels of enlarged pixel art, evens out uneven lighting, applies an edge‑preserving noise filter and resamples to a size chosen from the detail level.
+- **colours**: k‑means++ in OKLab, perceptual merging, each colour snapped to its true flat value (not a noisy average); anti‑aliased in‑between pixels are *grown* from their neighbours so no halo colour is invented.
+- **segment / clean** find connected regions and merge the ones too small to matter into the neighbour they belong with.
+- **topology** builds one planar subdivision on the pixel‑corner grid and fits every shared boundary once, so neighbouring shapes meet exactly: no white slivers, no overlaps.
+- **curves** finds true corners, fits cubic Béziers (Schneider) between them and recognises straight runs, circular arcs and whole circles and ellipses, including in enlarged pixel art.
+- **svg** writes one `<g>` per colour (largest first), one path per shape with holes as even‑odd sub‑paths, and an optional hairline underlay.
+
+A stage cache remembers each result under the settings that produced it, so a geometry slider only re‑fits curves and a newer request cancels an older one at its next checkpoint. The original ImageTracer pipeline (`src/lib/pipeline/core.ts`, public domain) stays available as the selectable **Classic** engine, and is what the Studio engine is measured against in `tests/vector`.
+
+**Honest limits.** This is classical image processing, not a neural network. Smooth gradients and photographs become posterised colour bands (more colours and the *Photograph* preset help, but a vector can't hold a continuous tone); details smaller than a few pixels in a low‑resolution picture become soft blobs; noisy inputs can leave slightly wobbly edges; arc radii vary from piece to piece except for whole circles and ellipses. The A‑series canvas uses the exact √2 ratio, so A4 comes out 210 × 296.98 mm in SVG and PDF — 0.02 mm short of the ISO 297 mm.
 
 Under the studio, **Order it as a personalised print** adds a poster or sticker request to the cart (size and price from your template product, or “price in chat”). Optionally the customer can share a picture of the finished graphic — never the original photo — so a link goes into the WhatsApp message.
 
@@ -138,27 +163,33 @@ Under the studio, **Order it as a personalised print** adds a poster or sticker 
 ```
 src/
   app/
-    (shop)/            home, products, collections, cart, preview, create
+    (shop)/            home, products, collections, cart, preview
+    (studio)/create/   Creator Studio (full-screen, its own layout)
     admin/             login, one-time setup, dashboard, products, categories, collections, settings
   proxy.ts             admin route gate (Next 16 "proxy", formerly middleware)
   components/
     shop/ home/ cart/  storefront UI, hero, product cards, cart + WhatsApp checkout
     preview/           Preview studio (Konva overlay + canvas compositor UI)
-    studio/            Picture Graphic Studio (stage, controls, export)
-    create/            /create workspace + personalised-print order panel
+    creator/           Creator Studio UI (canvas, crop, adjust / canvas / export panels, dialogs)
+    create/            personalised-print order panel (opened from the studio)
     admin/             product form, uploads, settings, taxonomy
-    ui/                buttons, icons, sections, studio controls
+    ui/                buttons, icons, sections
   lib/
     data/              catalogue queries (cached), mappers, types
     cart/              reducer, browser store, live price reconciliation
     preview/           geometry, scene (undo/redo), lighting, surfaces, detection, renderer
-    pipeline/ svg/ export/   the vector pipeline, framing, exporters
+    vector/            the vector engine (analysis, colours, topology, curves, SVG, worker)
+    creator/           studio helpers: crop, file intake, projects (IndexedDB), samples
+    pipeline/          the original ImageTracer-based pipeline (the "Classic" engine)
+    svg/ export/       canvas framing, exporters, file metadata (dpi), post-export checks
     supabase/          browser / server / public clients + generated types
     admin/             zod schemas, queries, auth helpers
     whatsapp.ts        order message builder (never claims an order was received)
 supabase/migrations/   schema, RLS, storage buckets, admin functions
 scripts/               db:check, db:push, db:types, admin:arm, vendor copy (OpenCV.js)
 tests/db/              migrations run against a real Postgres (PGlite)
+tests/vector/          engine stages, controls, representative pictures, benchmark (npm run test:vector)
+tests/export/          framing, PNG/JPEG metadata, PDF validation
 ```
 
 ## Commands
@@ -169,6 +200,7 @@ npm run build        # production build
 npm run typecheck    # tsc --noEmit
 npm run lint         # eslint
 npm test             # unit tests + database tests (migrations on PGlite)
+npm run test:vector  # vector engine + export tests only (writes renders to tests/output/)
 npm run db:check | db:push | db:types | admin:arm
 ```
 

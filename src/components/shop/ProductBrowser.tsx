@@ -69,9 +69,10 @@ export async function ProductBrowser({
   return (
     <>
       {heading ?? (
-        <div>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
-          {categoryName && <p className="mt-2 text-lg text-ink-muted">in {categoryName}</p>}
+        <div className="max-w-3xl">
+          <p className="eyebrow eyebrow-rule mb-3">The shop</p>
+          <h1 className="h-display text-[2.6rem] leading-[1.02] text-balance sm:text-6xl">{title}</h1>
+          {categoryName && <p className="mt-3 text-lg text-ink-muted">in {categoryName}</p>}
         </div>
       )}
 

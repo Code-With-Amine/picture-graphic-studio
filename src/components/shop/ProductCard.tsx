@@ -32,7 +32,9 @@ export function ProductCard({ product: p, priority = false }: { product: Product
   const hasVariants = p.variantCount > 0;
   return (
     <article className="group relative flex flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-paper-deep shadow-card ring-1 ring-ink/5 transition-shadow duration-300 group-hover:shadow-lift group-focus-within:shadow-lift">
+      {/* The photo sits in a paper mount, like a print; on hover it lifts and tips towards you. */}
+      <div className="relative rounded-[1.4rem] bg-[#fffdf8] p-1.5 shadow-paper ring-1 ring-ink/5 transition-[transform,box-shadow] duration-500 ease-soft [transform:perspective(900px)] group-hover:shadow-float group-hover:[transform:perspective(900px)_translateY(-6px)_rotateX(3deg)] group-focus-within:shadow-float motion-reduce:group-hover:[transform:none]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.05rem] bg-paper-deep">
         {p.imageUrl ? (
           <>
             <Image
@@ -41,7 +43,8 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               fill
               sizes={SIZES}
               quality={75}
-              priority={priority}
+              loading={priority ? "eager" : undefined}
+              fetchPriority={priority ? "high" : undefined}
               className={`object-cover transition duration-500 ${p.hoverImageUrl ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"}`}
             />
             {p.hoverImageUrl && (
@@ -59,18 +62,24 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           <ImagePlaceholder type={p.productType} />
         )}
 
+        {/* Light glancing across the paper on hover. */}
+        <div
+          className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(105deg,transparent_35%,rgb(255_255_255/0.28)_50%,transparent_65%)] transition-transform duration-1000 ease-soft group-hover:translate-x-full motion-reduce:hidden"
+          aria-hidden="true"
+        />
         <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
           {p.isNew && <Chip tone="gold">New</Chip>}
           {p.compareAtFromCents && <Chip tone="blush">Sale</Chip>}
         </div>
       </div>
+      </div>
 
-      <div className="mt-3.5 flex flex-1 flex-col px-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+      <div className="mt-4 flex flex-1 flex-col px-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
           {p.productType === "poster" ? "Poster" : "Sticker"}
           {p.categoryName ? ` · ${p.categoryName}` : ""}
         </p>
-        <h3 className="mt-1 font-display text-[17px] font-bold leading-snug tracking-tight">
+        <h3 className="mt-1 font-display text-[17px] font-semibold leading-snug tracking-tight">
           <Link href={`/products/${p.slug}`} className="rounded after:absolute after:inset-0 after:content-['']">
             {p.name}
           </Link>
@@ -109,7 +118,7 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
     <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
         <li key={i}>
-          <div className="skeleton aspect-[4/5] rounded-2xl" />
+          <div className="skeleton aspect-[4/5] rounded-[1.4rem]" />
           <div className="skeleton mt-4 h-3 w-1/3 rounded" />
           <div className="skeleton mt-2.5 h-4 w-4/5 rounded" />
           <div className="skeleton mt-3 h-4 w-1/4 rounded" />

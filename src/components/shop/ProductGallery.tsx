@@ -12,7 +12,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
 
   if (count === 0) {
     return (
-      <div className="grain flex aspect-[4/5] items-center justify-center rounded-3xl bg-gradient-to-br from-paper-deep via-paper to-gold/30 text-ink/30 ring-1 ring-ink/5">
+      <div className="grain flex aspect-[4/5] items-center justify-center rounded-[1.75rem] bg-gradient-to-br from-paper-deep via-paper to-gold/30 text-ink/30 shadow-paper ring-[6px] ring-[#fffdf8]">
         <ImageIcon size={56} />
         <span className="sr-only">No photo available for {name}</span>
       </div>
@@ -23,13 +23,14 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
 
   return (
     <div className="space-y-3" role="group" aria-roledescription="carousel" aria-label={`${name} photos`}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-paper-deep shadow-card ring-1 ring-ink/5">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-paper-deep shadow-float ring-[6px] ring-[#fffdf8] outline outline-1 outline-ink/[0.06]">
         <Image
           key={current.id}
           src={current.url}
           alt={current.alt}
           fill
-          priority
+          preload
+          fetchPriority="high"
           sizes="(min-width: 1024px) 46vw, 94vw"
           quality={85}
           className="animate-fade-up object-cover"
@@ -52,7 +53,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
             >
               <ArrowRightIcon size={20} />
             </button>
-            <p className="absolute bottom-3 right-3 rounded-full bg-ink/70 px-3 py-1 text-xs font-medium text-paper backdrop-blur" aria-live="polite">
+            <p className="absolute bottom-3 right-3 rounded-full bg-paper-white/85 px-3 py-1 text-xs font-semibold text-ink ring-1 ring-ink/10 backdrop-blur" aria-live="polite">
               {index + 1} / {count}
             </p>
           </>

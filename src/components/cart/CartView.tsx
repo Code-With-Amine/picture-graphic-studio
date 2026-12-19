@@ -197,7 +197,7 @@ export function CartView() {
         <h2 id="cart-items" className="sr-only">
           Items in your cart
         </h2>
-        <ul className="divide-y divide-paper-line rounded-3xl bg-paper-white px-4 ring-1 ring-ink/5 sm:px-6">
+        <ul className="mat-paper divide-y divide-ink/[0.07] rounded-[1.75rem] px-4 ring-1 ring-ink/[0.06] sm:px-6">
           {lines.map((line) => (
             <li key={line.key} className="flex gap-4 py-5 sm:gap-5">
               <LineImage line={line} />
@@ -290,8 +290,8 @@ export function CartView() {
 
       {/* ------------------------------------------------ order panel */}
       <aside className="space-y-6 lg:sticky lg:top-28" aria-label="Order summary">
-        <div className="rounded-3xl bg-paper-white p-6 ring-1 ring-ink/5">
-          <h2 className="font-display text-xl font-bold tracking-tight">Order summary</h2>
+        <div className="mat-paper rounded-[1.75rem] p-6 ring-1 ring-ink/[0.06]">
+          <h2 className="h-section text-2xl">Order summary</h2>
           <dl className="mt-4 space-y-2 text-[15px]">
             <div className="flex justify-between">
               <dt className="text-ink-muted">
@@ -304,7 +304,7 @@ export function CartView() {
               <dd className="text-right text-ink-muted">Agreed in the chat</dd>
             </div>
           </dl>
-          <p className="mt-4 flex items-baseline justify-between border-t border-paper-line pt-4">
+          <p className="mt-4 flex items-baseline justify-between border-t border-ink/[0.08] pt-4">
             <span className="font-semibold">Items total</span>
             <span className="font-display text-2xl font-extrabold tabular-nums">{formatMAD(subtotalCents)}</span>
           </p>
@@ -312,14 +312,14 @@ export function CartView() {
         </div>
 
         <form
-          className="rounded-3xl bg-paper-white p-6 ring-1 ring-ink/5"
+          className="mat-paper rounded-[1.75rem] p-6 ring-1 ring-ink/[0.06]"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
             void prepare();
           }}
         >
-          <h2 className="font-display text-xl font-bold tracking-tight">Delivery details</h2>
+          <h2 className="h-section text-2xl">Delivery details</h2>
           <p className="mt-1 text-sm text-ink-muted">Saved on this device only, so your next order is quicker.</p>
 
           <div className="mt-5 space-y-4">
@@ -426,11 +426,15 @@ export function CartView() {
         )}
 
         {current && (
-          <section aria-labelledby="ready-title" className="rounded-3xl bg-ink p-6 text-paper">
-            <h2 id="ready-title" className="font-display text-xl font-bold tracking-tight text-gold">
+          <section aria-labelledby="ready-title" className="relative overflow-hidden rounded-[1.75rem] bg-paper-white p-6 shadow-float ring-1 ring-gold/45">
+            <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[image:var(--iris)]" />
+            <h2 id="ready-title" className="h-section flex items-center gap-2.5 text-2xl">
+              <span aria-hidden="true" className="inline-flex size-7 items-center justify-center rounded-full bg-gold text-ink">
+                <CheckIcon size={15} />
+              </span>
               Your message is ready
             </h2>
-            <label htmlFor="order-message" className="mt-4 block text-sm font-medium text-paper/80">
+            <label htmlFor="order-message" className="mt-4 block text-sm font-medium text-ink-muted">
               This is exactly what will appear in WhatsApp:
             </label>
             <textarea
@@ -439,9 +443,9 @@ export function CartView() {
               rows={Math.min(14, current.message.split("\n").length + 1)}
               value={current.message}
               onFocus={(e) => e.currentTarget.select()}
-              className="mt-2 w-full resize-y rounded-xl border border-paper/15 bg-paper/5 p-3 font-mono text-[12.5px] leading-relaxed text-paper outline-none focus:border-gold"
+              className="mt-2 w-full resize-y rounded-2xl border border-ink/10 bg-paper/70 p-3 font-mono text-[12.5px] leading-relaxed text-ink outline-none focus:border-gold-deep"
             />
-            {current.compact && <p className="mt-2 text-xs text-paper/70">Your cart is large, so product links were left out to keep the message short.</p>}
+            {current.compact && <p className="mt-2 text-xs text-ink-muted">Your cart is large, so product links were left out to keep the message short.</p>}
 
             <a
               href={current.url}
@@ -455,18 +459,18 @@ export function CartView() {
             <button
               type="button"
               onClick={copyMessage}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-paper/25 py-3 text-sm font-semibold transition hover:bg-paper/10"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-ink/15 py-3 text-sm font-semibold transition hover:bg-ink/5"
             >
               {copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />} {copied ? "Copied" : "Copy the message instead"}
             </button>
 
-            <p className="mt-4 text-sm leading-relaxed text-paper/80">
-              <strong className="text-paper">Your order is not placed yet.</strong> In WhatsApp, press <strong className="text-paper">Send</strong>. We&apos;ll reply to
+            <p className="mt-4 text-sm leading-relaxed text-ink-muted">
+              <strong className="text-ink">Your order is not placed yet.</strong> In WhatsApp, press <strong className="text-ink">Send</strong>. We&apos;ll reply to
               confirm availability, delivery and payment — your order only counts once we&apos;ve confirmed it with you in the chat.
             </p>
 
             {opened && (
-              <div className="mt-5 rounded-2xl bg-paper/10 p-4 text-sm" role="status">
+              <div className="mt-5 rounded-2xl bg-paper-deep/70 p-4 text-sm ring-1 ring-ink/[0.06]" role="status">
                 <p className="font-semibold">Did you press Send in WhatsApp?</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
@@ -481,7 +485,7 @@ export function CartView() {
                   >
                     Yes — empty my cart
                   </button>
-                  <button type="button" onClick={() => setOpened(false)} className="rounded-full border border-paper/25 px-4 py-2 font-semibold transition hover:bg-paper/10">
+                  <button type="button" onClick={() => setOpened(false)} className="rounded-full border border-ink/15 px-4 py-2 font-semibold transition hover:bg-ink/5">
                     Not yet — keep it
                   </button>
                 </div>

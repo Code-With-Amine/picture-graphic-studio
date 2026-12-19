@@ -62,6 +62,8 @@ function Row({ p }: { p: AdminProductRow }) {
       <td className="px-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <StatusBadge tone={p.isPublished ? "live" : "draft"}>{p.isPublished ? "Published" : "Draft"}</StatusBadge>
+          {/* Templates feed "Create your own artwork" and are never listed in the shop, even when published. */}
+          {p.isCustomTemplate && <StatusBadge tone="draft">Template · not in shop</StatusBadge>}
           {p.isFeatured && <StatusBadge tone="live">Featured</StatusBadge>}
           {warn && <StatusBadge tone="warn">No active size</StatusBadge>}
         </div>
@@ -72,7 +74,7 @@ function Row({ p }: { p: AdminProductRow }) {
           <Link href={`/admin/products/${p.id}`} className={actionBtn}>
             Edit
           </Link>
-          {p.isPublished && (
+          {p.isPublished && !p.isCustomTemplate && (
             <Link href={`/products/${p.slug}`} target="_blank" rel="noopener noreferrer" className={actionBtn}>
               View
             </Link>

@@ -1,17 +1,24 @@
 import { Suspense } from "react";
 import { Hero, HeroWithData } from "@/components/home/Hero";
 import {
+  BrandFinale,
   CollectionsStrip,
-  CreatePromo,
+  DiscoverGallery,
+  DiscoverSkeleton,
   EmptyCatalogNotice,
   OrderSteps,
-  PreviewPromo,
-  ProductShelf,
-  ShelfSkeleton,
-  TypeTiles,
+  Pillars,
+  PrintStory,
+  SpaceSection,
+  StudioIntro,
 } from "@/components/home/sections";
 import { STORE_DEFAULTS } from "@/lib/data/mappers";
 
+/**
+ * The home page tells one story, carried by the orb: it appears in the hero, the six ways into
+ * StreamSphere orbit around it, the collection opens up, a flat artwork becomes an object, the
+ * studio and the room preview show what you can do — and the orb returns at the end.
+ */
 export default function HomePage() {
   return (
     <>
@@ -19,26 +26,26 @@ export default function HomePage() {
         <HeroWithData />
       </Suspense>
 
-      <TypeTiles />
+      <Pillars />
 
-      <Suspense fallback={<ShelfSkeleton />}>
-        <ProductShelf eyebrow="Featured" title="Hand-picked for you" subtitle="The pieces we love most right now." filters={{ featuredOnly: true, sort: "featured" }} href="/products?sort=featured" priorityCount={4} />
+      <Suspense fallback={<DiscoverSkeleton />}>
+        <DiscoverGallery />
         <EmptyCatalogNotice />
       </Suspense>
 
-      <PreviewPromo />
+      <PrintStory />
 
-      <Suspense fallback={<ShelfSkeleton />}>
-        <ProductShelf eyebrow="Just in" title="New arrivals" filters={{ sort: "newest" }} href="/products?sort=newest" />
-      </Suspense>
+      <StudioIntro />
 
-      <CreatePromo />
+      <SpaceSection />
 
       <Suspense fallback={null}>
         <CollectionsStrip />
       </Suspense>
 
       <OrderSteps />
+
+      <BrandFinale />
     </>
   );
 }

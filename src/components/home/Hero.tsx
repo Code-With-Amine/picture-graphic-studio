@@ -1,85 +1,132 @@
 import Image from "next/image";
+import { ArtAtlas, ArtDune, ArtTide, LeafShadow, Sparkle, StickerHolo, StickerSpark } from "@/components/brand/artworks";
+import { Orb } from "@/components/brand/Orb";
+import { PointerField } from "@/components/brand/PointerField";
+import { Print } from "@/components/brand/Print";
 import { ButtonLink } from "@/components/ui/button";
-import { ArrowRightIcon, EyeIcon, SparkleIcon } from "@/components/ui/icons";
-import { listProducts, getStoreSettings } from "@/lib/data/catalog";
-import { STORE_DEFAULTS } from "@/lib/data/mappers";
+import { ArrowRightIcon } from "@/components/ui/icons";
+import { getStoreSettings, listProducts } from "@/lib/data/catalog";
 import type { StoreSettings } from "@/lib/data/types";
-import { ArtSphere, ArtSunset, ArtWaves } from "./art";
 
-const ARTS = [ArtSphere, ArtSunset, ArtWaves];
-const FRAMES = [
-  "left-[2%] top-[8%] w-[46%] -rotate-6",
-  "left-[27%] top-[22%] z-10 w-[50%] rotate-2",
-  "right-[2%] top-[5%] w-[44%] rotate-[8deg]",
-];
+type HeroImage = { url: string; alt: string };
 
-function HeroVisual({ heroImageUrl, images }: { heroImageUrl: string | null; images: { url: string; alt: string }[] }) {
-  if (heroImageUrl) {
-    return (
-      <div className="relative mx-auto aspect-[4/5] w-full max-w-[460px] overflow-hidden rounded-[2rem] shadow-lift ring-1 ring-ink/10">
-        <Image src={heroImageUrl} alt="" fill priority sizes="(min-width: 1024px) 460px, 90vw" quality={85} className="object-cover" />
-      </div>
-    );
-  }
+function ProductArt({ image, priority = false }: { image: HeroImage; priority?: boolean }) {
+  return <Image src={image.url} alt="" fill preload={priority} fetchPriority={priority ? "high" : undefined} sizes="(min-width: 1024px) 240px, 40vw" quality={80} className="object-cover" />;
+}
+
+/**
+ * The hero stage: the orb (sphere, glass stream, gold orbit) with prints floating at different
+ * depths around it. Prints behind the orb sit under its canvas, so the glass ribbon passes in
+ * front of them; the framed print in front overlaps the ribbon. Each layer drifts with the pointer
+ * (`translate`) and opens out as the page scrolls (`transform`, scroll-driven CSS).
+ */
+function HeroStage({ heroImage, images }: { heroImage: HeroImage | null; images: HeroImage[] }) {
+  const front = heroImage ?? images[0] ?? null;
+  const back = heroImage ? images : images.slice(1);
   return (
-    <div className="relative mx-auto aspect-[5/6] w-full max-w-[520px]" aria-hidden="true">
-      <div className="absolute inset-[6%] rounded-full bg-gold/25 blur-3xl" />
-      {FRAMES.map((cls, i) => {
-        const Art = ARTS[i];
-        const image = images[i];
-        return (
-          <div key={cls} className={`absolute aspect-[4/5] overflow-hidden rounded-xl bg-paper-white shadow-lift ring-4 ring-paper-white ${cls}`}>
-            {image ? (
-              <Image src={image.url} alt="" fill priority={i === 1} sizes="(min-width: 1024px) 260px, 45vw" quality={75} className="object-cover" />
-            ) : (
-              <Art />
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <PointerField className="relative mx-auto aspect-square w-full max-w-[40rem] [--mx:0] [--my:0]">
+      {/* Soft studio glow and dappled window light. */}
+      <div className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgb(243_230_199/0.9),rgb(244_221_215/0.55)_55%,transparent)] blur-2xl" aria-hidden="true" />
+      <LeafShadow className="absolute -right-[12%] -top-[10%] h-[70%] w-[85%] opacity-[0.09] mix-blend-multiply" />
+
+      {/* Back prints. */}
+      <div className="sd-hero-a absolute left-[3%] top-[13%] w-[33%]" style={{ translate: "calc(var(--mx) * -10px) calc(var(--my) * -8px)" }}>
+        <Print className="-rotate-[9deg]">{back[0] ? <ProductArt image={back[0]} /> : <ArtDune />}</Print>
+      </div>
+      <div className="sd-hero-c absolute right-[5%] top-[4%] w-[27%]" style={{ translate: "calc(var(--mx) * -6px) calc(var(--my) * -5px)" }}>
+        <Print className="rotate-[8deg]">{back[1] ? <ProductArt image={back[1]} /> : <ArtTide />}</Print>
+      </div>
+
+      {/* Contact shadow and a faint caustic under the sphere. */}
+      <div
+        className="absolute bottom-[11%] left-1/2 h-[9%] w-[46%] -translate-x-1/2 rounded-[50%] blur-md"
+        style={{ background: "radial-gradient(closest-side, rgb(74 56 24 / 0.2), rgb(231 139 131 / 0.08) 60%, transparent)" }}
+        aria-hidden="true"
+      />
+
+      <Orb className="absolute -inset-[3%] z-10" />
+
+      {/* Front print, overlapping the stream. */}
+      <div className="sd-hero-b absolute bottom-[3%] right-[3%] z-20 w-[28%]" style={{ translate: "calc(var(--mx) * 14px) calc(var(--my) * 10px)" }}>
+        <Print frame="ink" className="rotate-[5deg]">
+          {front ? <ProductArt image={front} priority /> : <ArtAtlas />}
+        </Print>
+        <StickerHolo className="absolute -right-[14%] -top-[11%] w-[44%] rotate-12" />
+      </div>
+
+      <div className="sd-hero-d absolute left-[14%] top-[58%] z-20 w-[11%]" style={{ translate: "calc(var(--mx) * 18px) calc(var(--my) * 14px)" }}>
+        <StickerSpark className="w-full rotate-12" />
+      </div>
+      <Sparkle className="absolute right-[30%] top-[20%] z-20 w-[4.5%] animate-twinkle text-gold" />
+      <Sparkle className="absolute bottom-[30%] left-[36%] z-20 w-[2.6%] animate-twinkle text-gold [animation-delay:-2.2s]" />
+    </PointerField>
   );
 }
 
-export function Hero({ settings, images = [] }: { settings: StoreSettings; images?: { url: string; alt: string }[] }) {
-  const title = settings.heroTitle || settings.tagline || STORE_DEFAULTS.tagline;
-  const subtitle =
-    settings.heroSubtitle ||
-    "Posters and stickers for your walls, laptops and phones. See any piece in your own space before you order — then send your cart on WhatsApp.";
+const DEFAULT_SUBTITLE = "Discover inspiring art, create something unique, and bring your ideas to life.";
+
+export function Hero({ settings, images = [] }: { settings: StoreSettings; images?: HeroImage[] }) {
+  // The owner's own hero texts (Admin → Store settings) win; otherwise the brand line.
+  const custom = settings.heroTitle?.trim();
+  const heroImage = settings.heroImageUrl ? { url: settings.heroImageUrl, alt: "" } : null;
   return (
-    <section className="relative overflow-hidden">
-      <div className="grain absolute inset-0 -z-10" aria-hidden="true" />
-      <div className="container-page grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:py-24">
-        <div className="animate-fade-up">
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-gold">
-            <SparkleIcon size={14} /> {settings.heroEyebrow || "Posters · Stickers · Made to personalise"}
+    <section className="relative isolate overflow-hidden" aria-labelledby="hero-title">
+      <div className="grain absolute inset-0 -z-10 opacity-70" aria-hidden="true" />
+      <div className="container-page grid items-center gap-6 pb-10 pt-10 sm:pt-14 lg:min-h-[calc(100svh-4.5rem)] lg:grid-cols-[1fr_1.08fr] lg:gap-4 lg:py-12">
+        <div className="sd-hero-copy relative z-10">
+          <div className="animate-fade-up">
+          <p className="mat-frost mb-7 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-ink-soft">
+            <Sparkle className="size-3.5 text-gold" /> {settings.heroEyebrow || "Posters · Stickers · Creator Studio"}
           </p>
-          <h1 className="font-display text-[2.75rem] font-extrabold leading-[1.02] tracking-tight text-balance sm:text-6xl lg:text-7xl">{title}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-muted text-pretty">{subtitle}</p>
+          <h1 id="hero-title" className="h-display text-[3.2rem] sm:text-7xl xl:text-[5.6rem]">
+            {custom ? (
+              custom
+            ) : (
+              <>
+                Your world.
+                <span className="mt-1 block font-[330] text-ink/85">
+                  Your <span className="relative whitespace-nowrap">creativity.<OrbitUnderline /></span>
+                </span>
+              </>
+            )}
+          </h1>
+          <p className="mt-7 max-w-md text-lg leading-relaxed text-ink-muted text-pretty sm:text-xl">{settings.heroSubtitle || DEFAULT_SUBTITLE}</p>
           <div className="mt-9 flex flex-wrap gap-3">
             <ButtonLink href="/products" size="lg">
-              Shop the collection <ArrowRightIcon size={18} />
+              Explore the collection <ArrowRightIcon size={18} />
             </ButtonLink>
-            <ButtonLink href="/preview" size="lg" variant="outline">
-              <EyeIcon size={18} /> Try it in your space
+            <ButtonLink href="/create" size="lg" variant="outline">
+              Start creating
             </ButtonLink>
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-2 text-sm text-ink-muted">
-            <li>No account needed</li>
-            <li>Prices in MAD</li>
-            <li>Order through a WhatsApp chat</li>
+          <ul className="mt-10 flex flex-wrap gap-2 text-[13px] font-medium text-ink-soft">
+            {["No account needed", "Prices in MAD", "Order on WhatsApp"].map((t) => (
+              <li key={t} className="mat-satin rounded-full px-3 py-1.5">
+                {t}
+              </li>
+            ))}
           </ul>
+          </div>
         </div>
-        <HeroVisual heroImageUrl={settings.heroImageUrl} images={images} />
+        <HeroStage heroImage={heroImage} images={images} />
       </div>
     </section>
   );
 }
 
-/** Reads the owner's hero texts/image and, when there is no hero image, borrows featured products. */
+/** A hand-drawn gold orbit under the last word. */
+function OrbitUnderline() {
+  return (
+    <svg className="absolute -bottom-[0.14em] left-[-4%] h-[0.32em] w-[108%] overflow-visible" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M4 13 C 50 3 140 2 196 9 C 150 16 70 18 30 15" fill="none" stroke="#D9B978" strokeWidth="2.4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** Reads the owner's hero texts/image; without a hero image it borrows featured posters' photos. */
 export async function HeroWithData() {
   const settings = await getStoreSettings();
-  const featured = settings.heroImageUrl ? null : await listProducts({ featuredOnly: true, pageSize: 3 });
-  const images = (featured?.items ?? []).flatMap((p) => (p.imageUrl ? [{ url: p.imageUrl, alt: p.imageAlt }] : []));
+  const featured = await listProducts({ featuredOnly: true, type: "poster", pageSize: 3 });
+  const images = featured.items.flatMap((p) => (p.imageUrl ? [{ url: p.imageUrl, alt: p.imageAlt }] : []));
   return <Hero settings={settings} images={images} />;
 }

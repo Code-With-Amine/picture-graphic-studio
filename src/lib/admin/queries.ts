@@ -29,6 +29,8 @@ export interface AdminProductRow {
   productType: "poster" | "sticker";
   isPublished: boolean;
   isFeatured: boolean;
+  /** A template for "Create your own artwork": never listed in the shop, even when published. */
+  isCustomTemplate: boolean;
   priceFromCents: number;
   variantCount: number;
   activeVariantCount: number;
@@ -37,14 +39,14 @@ export interface AdminProductRow {
   updatedAt: string;
 }
 
-type ListRow = Pick<ProductRow, "id" | "slug" | "name" | "product_type" | "is_published" | "is_featured" | "price_from_cents" | "updated_at"> & {
+type ListRow = Pick<ProductRow, "id" | "slug" | "name" | "product_type" | "is_published" | "is_featured" | "is_custom_template" | "price_from_cents" | "updated_at"> & {
   categories: { name: string } | null;
   product_images: Pick<ProductImageRow, "path" | "sort_order">[];
   product_variants: Pick<ProductVariantRow, "id" | "is_active">[];
 };
 
 const LIST_SELECT =
-  "id,slug,name,product_type,is_published,is_featured,price_from_cents,updated_at," +
+  "id,slug,name,product_type,is_published,is_featured,is_custom_template,price_from_cents,updated_at," +
   "categories(name),product_images(path,sort_order),product_variants(id,is_active)";
 
 function mapListRow(row: ListRow): AdminProductRow {
@@ -56,6 +58,7 @@ function mapListRow(row: ListRow): AdminProductRow {
     productType: row.product_type,
     isPublished: row.is_published,
     isFeatured: row.is_featured,
+    isCustomTemplate: row.is_custom_template,
     priceFromCents: row.price_from_cents,
     variantCount: row.product_variants.length,
     activeVariantCount: row.product_variants.filter((v) => v.is_active).length,

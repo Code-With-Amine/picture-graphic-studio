@@ -128,7 +128,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
               {p.isNew && <Chip tone="gold">New</Chip>}
               {p.category && <Chip>{p.category.name}</Chip>}
             </div>
-            <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight tracking-tight text-balance sm:text-5xl">{p.name}</h1>
+            <h1 className="h-display mt-5 text-[2.6rem] leading-[1.04] text-balance sm:text-[3.4rem]">{p.name}</h1>
             {p.nameAr && (
               <p lang="ar" dir="rtl" className="mt-2 text-2xl font-semibold text-ink-soft">
                 {p.nameAr}
@@ -141,8 +141,8 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
             />
 
             {(p.description || p.descriptionAr) && (
-              <div className="mt-10 border-t border-paper-line pt-8">
-                <h2 className="font-display text-xl font-bold tracking-tight">About this piece</h2>
+              <div className="mt-10 border-t border-ink/[0.08] pt-8">
+                <h2 className="h-section text-2xl">About this piece</h2>
                 {p.description && <p className="mt-3 whitespace-pre-line text-[16px] leading-relaxed text-ink-soft text-pretty">{p.description}</p>}
                 {p.descriptionAr && (
                   <p lang="ar" dir="rtl" className="mt-4 whitespace-pre-line text-[17px] leading-loose text-ink-soft">
@@ -152,7 +152,7 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
               </div>
             )}
 
-            <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t border-paper-line pt-8 text-sm">
+            <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 border-t border-ink/[0.08] pt-8 text-sm">
               <dt className="text-ink-muted">Type</dt>
               <dd className="font-medium">{p.productType === "poster" ? "Poster" : "Sticker"}</dd>
               {p.category && (

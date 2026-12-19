@@ -593,7 +593,7 @@ export default function PreviewStudio({ products, initialProductId, initialVaria
             <span className="flex size-16 items-center justify-center rounded-full bg-ink text-gold">
               <UploadIcon size={28} />
             </span>
-            <h2 className="mt-5 font-display text-2xl font-extrabold tracking-tight">Add a photo of your space</h2>
+            <h2 className="h-section mt-5 text-3xl">Add a photo of your space</h2>
             <p className="mt-2 max-w-md text-[15px] leading-relaxed text-ink-muted text-pretty">
               A wall, a bedroom, a laptop, a phone or a desk. We&apos;ll find a good spot and show your pick there — with the room&apos;s light and shadows.
             </p>

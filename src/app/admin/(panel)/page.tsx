@@ -114,7 +114,7 @@ async function DashboardContent() {
                       {p.variantCount > 0 ? `From ${formatMAD(p.priceFromCents)}` : "No sizes yet"}
                     </p>
                   </div>
-                  <StatusBadge tone={p.isPublished ? "live" : "draft"}>{p.isPublished ? "Live" : "Draft"}</StatusBadge>
+                  <StatusBadge tone={p.isPublished && !p.isCustomTemplate ? "live" : "draft"}>{!p.isPublished ? "Draft" : p.isCustomTemplate ? "Template" : "Live"}</StatusBadge>
                 </li>
               ))}
             </ul>

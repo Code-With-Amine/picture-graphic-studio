@@ -108,7 +108,16 @@ export function ProductForm({
   const [progress, setProgress] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
   const [banner, setBanner] = useState<Banner | null>(
-    justSaved ? { tone: "ok", text: initial.isPublished ? "Saved — this product is live in the shop." : "Saved as a draft. Customers can't see it until you publish it." } : null,
+    justSaved
+      ? {
+          tone: "ok",
+          text: !initial.isPublished
+            ? "Saved as a draft. Customers can't see it until you publish it."
+            : initial.isCustomTemplate
+              ? "Saved. As a template, its sizes and prices are offered in “Create your own artwork”; it is not listed in the shop."
+              : "Saved — this product is live in the shop.",
+        }
+      : null,
   );
 
   // Files chosen but not uploaded yet (they upload when you press Save).
@@ -482,7 +491,7 @@ export function ProductForm({
             </span>
             <span className="text-sm">
               <strong className="font-semibold">{v.isPublished ? "Published" : "Draft"}</strong>
-              <span className="hidden text-ink-muted sm:inline"> — {v.isPublished ? "visible in the shop" : "only you can see it"}</span>
+              <span className="hidden text-ink-muted sm:inline"> — {!v.isPublished ? "only you can see it" : v.isCustomTemplate ? "a template, not listed in the shop" : "visible in the shop"}</span>
             </span>
           </label>
           {errors.is_published && <span className="text-sm font-medium text-blush-deep">{errors.is_published}</span>}
@@ -492,7 +501,7 @@ export function ProductForm({
                 {progress}
               </span>
             )}
-            {!initial.isNew && v.isPublished && (
+            {!initial.isNew && v.isPublished && !v.isCustomTemplate && (
               <Link href={`/products/${v.slug}`} target="_blank" rel="noopener noreferrer" className="hidden text-sm font-semibold underline underline-offset-4 sm:inline">
                 View in shop
               </Link>

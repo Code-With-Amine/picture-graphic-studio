@@ -29,8 +29,8 @@ async function CollectionContent({ params, searchParams }: PageProps<"/collectio
       fixed={{ collection: collection.slug }}
       heading={
         <div className="max-w-2xl">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-deep">Collection</p>
-          <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl">{collection.name}</h1>
+          <p className="eyebrow eyebrow-rule mb-3">Collection</p>
+          <h1 className="h-display text-[2.6rem] leading-[1.02] text-balance sm:text-6xl">{collection.name}</h1>
           {collection.nameAr && (
             <p lang="ar" dir="rtl" className="mt-2 text-2xl text-ink-soft">
               {collection.nameAr}

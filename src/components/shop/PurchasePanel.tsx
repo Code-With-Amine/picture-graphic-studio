@@ -21,9 +21,10 @@ export interface PurchaseProduct {
 const mmToCm = (mm: number) => `${Number((mm / 10).toFixed(1))}`;
 
 const pill =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-paper-line bg-paper-white px-4 text-sm font-semibold " +
-  "transition peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 " +
-  "peer-focus-visible:outline-sky-deep hover:border-ink/60";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-ink/10 bg-paper-white/80 px-4 text-sm font-semibold " +
+  "shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] transition duration-300 ease-soft hover:-translate-y-px hover:border-ink/35 hover:bg-paper-white motion-reduce:hover:translate-y-0 " +
+  "peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-checked:shadow-[0_8px_18px_-10px_rgb(23_25_30/0.55)] " +
+  "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sky-deep";
 
 export function PurchasePanel({ product }: { product: PurchaseProduct }) {
   const { dispatch } = useCart();
@@ -48,7 +49,7 @@ export function PurchasePanel({ product }: { product: PurchaseProduct }) {
 
   if (!selected) {
     return (
-      <p className="mt-8 rounded-2xl bg-paper-deep px-5 py-4 text-[15px] text-ink-soft">
+      <p className="mt-8 rounded-2xl bg-paper-deep/70 px-5 py-4 text-[15px] text-ink-soft ring-1 ring-ink/[0.06]">
         This piece can&apos;t be ordered yet — it has no available size. Check back soon.
       </p>
     );
@@ -141,7 +142,7 @@ export function PurchasePanel({ product }: { product: PurchaseProduct }) {
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
-        <div className="inline-flex h-12 items-center rounded-full border border-paper-line bg-paper-white" role="group" aria-label="Quantity">
+        <div className="inline-flex h-12 items-center rounded-full border border-ink/10 bg-paper-white/80 shadow-[inset_0_1px_0_rgb(255_255_255/0.9)]" role="group" aria-label="Quantity">
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}

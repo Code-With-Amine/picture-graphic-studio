@@ -10,8 +10,9 @@ export default function ShopError({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div className="container-page flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
-      <h1 className="font-display text-3xl font-extrabold tracking-tight">Something went wrong</h1>
-      <p className="mt-3 max-w-md text-ink-muted">The shop couldn&apos;t load this page just now. Please try again — your cart is safe in this browser.</p>
+      <p className="eyebrow">A small hiccup</p>
+      <h1 className="h-display mt-3 text-4xl sm:text-5xl">Something went wrong</h1>
+      <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink-muted text-pretty">The shop couldn&apos;t load this page just now. Please try again — your cart is safe in this browser.</p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Button onClick={reset}>Try again</Button>
         <ButtonLink href="/" variant="outline">
