@@ -277,15 +277,16 @@ export function StickerMorocco({ className = "", style }: { className?: string; 
       </defs>
       <use href={`#${id}r`} fill="#fff" stroke="#fff" strokeWidth="10" strokeLinejoin="round" />
       <use href={`#${id}r`} fill={INK} />
-      <g transform="translate(40 42)">
+      <g transform="translate(36 42)">
         <rect x="-12" y="-12" width="24" height="24" fill={GOLD} />
         <rect x="-12" y="-12" width="24" height="24" fill={GOLD} transform="rotate(45)" />
         <circle r="5.5" fill={INK} />
       </g>
-      <text x="62" y="38" fill={PAPER} fontSize="10" letterSpacing="1.5" style={{ fontFamily: "var(--font-manrope)", fontWeight: 800 }}>
+      {/* The pill's right edge curves in, so the words must end by x≈124; textLength keeps them inside whatever font loads. */}
+      <text x="58" y="38.5" fill={PAPER} fontSize="8.4" letterSpacing="0.8" style={{ fontFamily: "var(--font-manrope)", fontWeight: 800 }}>
         PRINTED
       </text>
-      <text x="62" y="52" fill={GOLD} fontSize="10" letterSpacing="1.5" style={{ fontFamily: "var(--font-manrope)", fontWeight: 800 }}>
+      <text x="58" y="51" fill={GOLD} fontSize="8.4" letterSpacing="0.8" textLength="66" lengthAdjust="spacing" style={{ fontFamily: "var(--font-manrope)", fontWeight: 800 }}>
         IN MOROCCO
       </text>
     </svg>

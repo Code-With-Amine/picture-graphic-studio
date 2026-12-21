@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useId, useRef, useState } from "react";
 import { ArrowLeftIcon, ArrowRightIcon, TrashIcon, UploadIcon } from "@/components/ui/icons";
 import { IMAGE_ACCEPT } from "@/lib/admin/upload";
+import { galleryInfo, galleryKindOf } from "@/lib/gallery/kinds";
 import type { FormImage } from "./product-form-types";
 import { inputClass } from "./ui";
 
@@ -82,8 +83,9 @@ export function PhotoManager({ images, max, error, onAdd, onRemove, onMove, onAl
             <li key={img.key} className="rounded-2xl border border-paper-line bg-paper/50 p-3">
               <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-paper-deep">
                 {/* Unsaved photos are blob: URLs, which next/image cannot optimise. */}
-                <Image src={img.url} alt={img.alt || `Photo ${i + 1}`} fill sizes="240px" unoptimized={img.url.startsWith("blob:")} className="object-cover" />
+                <Image src={img.url} alt={img.alt || `Photo ${i + 1}`} fill sizes="240px" unoptimized={img.url.startsWith("blob:") || !!galleryKindOf(img.path)} className="object-cover" />
                 {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-ink px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-gold">Cover</span>}
+                {galleryKindOf(img.path) && <span className="absolute right-2 top-2 rounded-full bg-sky-soft px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-sky-deep">Generated · {galleryInfo(galleryKindOf(img.path)!).label}</span>}
                 {!img.path && <span className="absolute bottom-2 left-2 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide">Uploads on save</span>}
               </div>
               <label htmlFor={`${id}-alt-${img.key}`} className="mt-3 block text-xs font-semibold text-ink-muted">

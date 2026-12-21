@@ -19,21 +19,29 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
     );
   }
 
+  // Generated pictures are exactly 4:5 and fill the frame. A picture uploaded as it is keeps its own shape: it is
+  // shown whole on a paper-coloured mat, never cropped.
+  const fit = (img: ProductImage) => (img.generated ? "object-cover" : "object-contain p-4");
   const go = (delta: number) => setIndex((i) => (i + delta + count) % count);
 
   return (
     <div className="space-y-3" role="group" aria-roledescription="carousel" aria-label={`${name} photos`}>
       <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-paper-deep shadow-float ring-[6px] ring-[#fffdf8] outline outline-1 outline-ink/[0.06]">
+        {!current.generated && (
+          // a picture of its own shape sits whole on a soft blur of itself, so the frame is never an empty box
+          <Image src={current.url} alt="" aria-hidden fill sizes="64px" quality={60} unoptimized={current.url.startsWith("blob:") || current.generated} className="scale-125 object-cover opacity-60 blur-2xl" />
+        )}
         <Image
           key={current.id}
           src={current.url}
           alt={current.alt}
+          unoptimized={current.url.startsWith("blob:") || current.generated}
           fill
           preload
           fetchPriority="high"
           sizes="(min-width: 1024px) 46vw, 94vw"
           quality={85}
-          className="animate-fade-up object-cover"
+          className={`animate-fade-up ${fit(current)}`}
         />
         {count > 1 && (
           <>
@@ -73,7 +81,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
                   i === index ? "ring-ink" : "ring-transparent opacity-75 hover:opacity-100"
                 }`}
               >
-                <Image src={img.url} alt="" fill sizes="80px" quality={60} className="object-cover" />
+                <Image src={img.url} alt="" fill sizes="80px" quality={60} unoptimized={img.url.startsWith("blob:") || img.generated} className={img.generated ? "object-cover" : "object-contain p-1"} />
               </button>
             </li>
           ))}

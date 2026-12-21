@@ -6,9 +6,10 @@ import type { OrbRenderer, OrbVariant } from "@/lib/orb/renderer";
 /**
  * The StreamSphere orb (see lib/orb/renderer). Decorative, so it is hidden from assistive tech.
  *
- * Cost control: the WebGL code loads after the page has painted, renders only while the orb is
- * on screen and the tab is visible, and settles to a still frame a few seconds after the last
- * scroll or pointer movement. With prefers-reduced-motion it draws one still frame and never
+ * Cost control: nothing is created until the orb is near the viewport and the page has loaded
+ * (so the orb at the bottom of the page costs nothing while you read the top), it renders only
+ * while on screen and the tab is visible, and it settles to a still frame a few seconds after
+ * the last scroll or pointer movement. With prefers-reduced-motion it draws one still frame and never
  * animates. Until WebGL is ready — or where it is unavailable — a CSS pearl sphere stands in, in
  * the same place and size, so nothing pops or shifts.
  */
@@ -115,16 +116,32 @@ export function Orb({ variant = "hero", className = "relative size-full" }: { va
       setReady(false);
     };
 
+    let started = false;
+    let handle: number | undefined;
+    const ric = window.requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => number) | undefined;
+    // The orb is an enhancement: let the page paint, load and settle first.
+    const go = () => {
+      handle = ric ? ric(() => void start(), { timeout: 1500 }) : window.setTimeout(() => void start(), 250);
+    };
+    const schedule = () => {
+      if (document.readyState === "complete") go();
+      else window.addEventListener("load", go, { once: true });
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
-        if (visible) {
-          measureScroll();
-          lastInput = performance.now();
-          wake();
+        if (!visible) return;
+        if (!started) {
+          started = true;
+          schedule();
+          return;
         }
+        measureScroll();
+        lastInput = performance.now();
+        wake();
       },
-      { rootMargin: "120px 0px" },
+      { rootMargin: "200px 0px" },
     );
     const ro = new ResizeObserver(sizeTo);
 
@@ -138,7 +155,6 @@ export function Orb({ variant = "hero", className = "relative size-full" }: { va
       cur.lift = target.lift;
       sizeTo();
       setReady(true);
-      io.observe(wrap);
       ro.observe(wrap);
       window.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("pointermove", onPointer, { passive: true });
@@ -146,14 +162,15 @@ export function Orb({ variant = "hero", className = "relative size-full" }: { va
       canvas.addEventListener("webglcontextlost", onLost);
     };
 
-    // The orb is an enhancement: let the page paint and settle first.
-    const ric = window.requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => number) | undefined;
-    const handle = ric ? ric(() => void start(), { timeout: 1500 }) : window.setTimeout(() => void start(), 250);
+    io.observe(wrap);
 
     return () => {
       disposed = true;
-      if (ric) window.cancelIdleCallback(handle);
-      else window.clearTimeout(handle);
+      window.removeEventListener("load", go);
+      if (handle !== undefined) {
+        if (ric) window.cancelIdleCallback(handle);
+        else window.clearTimeout(handle);
+      }
       cancelAnimationFrame(raf);
       io.disconnect();
       ro.disconnect();

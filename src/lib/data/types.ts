@@ -29,6 +29,8 @@ export interface ProductImage {
   id: string;
   url: string;
   alt: string;
+  /** A picture the studio generated (4:5, made to fill the frame) rather than one that was uploaded as it is. */
+  generated: boolean;
 }
 
 export interface ProductVariant {

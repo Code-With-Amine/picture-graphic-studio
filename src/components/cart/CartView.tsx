@@ -94,9 +94,11 @@ export function CartView() {
   const current = prepared && prepared.signature === signature ? prepared : null;
   const outdated = prepared && !current;
 
+  // The cart lives in this browser's storage, so it can only be drawn after hydration. Both this placeholder and the
+  // empty state reserve the same viewport-relative height, which keeps the footer below the fold (no layout shift).
   if (!hydrated) {
     return (
-      <div className="space-y-4" aria-hidden="true">
+      <div className="min-h-[60svh] space-y-4" aria-hidden="true">
         <div className="skeleton h-32 rounded-2xl" />
         <div className="skeleton h-32 rounded-2xl" />
       </div>
@@ -105,20 +107,22 @@ export function CartView() {
 
   if (lines.length === 0) {
     return (
-      <EmptyState
-        title="Your cart is empty"
-        icon={<WhatsAppIcon size={22} />}
-        action={
-          <div className="flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/products">Browse the shop</ButtonLink>
-            <ButtonLink href="/create" variant="outline">
-              Create your own artwork
-            </ButtonLink>
-          </div>
-        }
-      >
-        Add a poster or sticker and your cart appears here. There&apos;s no account to create — when you&apos;re ready, you send it to us on WhatsApp.
-      </EmptyState>
+      <div className="min-h-[60svh]">
+        <EmptyState
+          title="Your cart is empty"
+          icon={<WhatsAppIcon size={22} />}
+          action={
+            <div className="flex flex-wrap justify-center gap-3">
+              <ButtonLink href="/products">Browse the shop</ButtonLink>
+              <ButtonLink href="/create" variant="outline">
+                Create your own artwork
+              </ButtonLink>
+            </div>
+          }
+        >
+          Add a poster or sticker and your cart appears here. There&apos;s no account to create — when you&apos;re ready, you send it to us on WhatsApp.
+        </EmptyState>
+      </div>
     );
   }
 

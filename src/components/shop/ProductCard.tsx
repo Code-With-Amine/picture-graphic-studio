@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Chip } from "@/components/ui/section";
 import type { ProductCardData } from "@/lib/data/types";
+import { isGeneratedUrl } from "@/lib/gallery/kinds";
 import { Price } from "./Price";
 
 const SIZES = "(min-width: 1280px) 22vw, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw";
@@ -28,7 +29,7 @@ function ImagePlaceholder({ type }: { type: ProductCardData["productType"] }) {
   );
 }
 
-export function ProductCard({ product: p, priority = false }: { product: ProductCardData; priority?: boolean }) {
+export function ProductCard({ product: p, priority = false, headingLevel: Heading = "h3" }: { product: ProductCardData; priority?: boolean; headingLevel?: "h2" | "h3" }) {
   const hasVariants = p.variantCount > 0;
   return (
     <article className="group relative flex flex-col">
@@ -43,6 +44,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               fill
               sizes={SIZES}
               quality={75}
+              unoptimized={isGeneratedUrl(p.imageUrl)}
               loading={priority ? "eager" : undefined}
               fetchPriority={priority ? "high" : undefined}
               className={`object-cover transition duration-500 ${p.hoverImageUrl ? "group-hover:opacity-0" : "group-hover:scale-[1.03]"}`}
@@ -54,6 +56,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
                 fill
                 sizes={SIZES}
                 quality={75}
+                unoptimized={isGeneratedUrl(p.hoverImageUrl)}
                 className="object-cover opacity-0 transition duration-500 group-hover:opacity-100"
               />
             )}
@@ -79,11 +82,11 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           {p.productType === "poster" ? "Poster" : "Sticker"}
           {p.categoryName ? ` · ${p.categoryName}` : ""}
         </p>
-        <h3 className="mt-1 font-display text-[17px] font-semibold leading-snug tracking-tight">
+        <Heading className="mt-1 font-display text-[17px] font-semibold leading-snug tracking-tight">
           <Link href={`/products/${p.slug}`} className="rounded after:absolute after:inset-0 after:content-['']">
             {p.name}
           </Link>
-        </h3>
+        </Heading>
         {p.nameAr && (
           <p lang="ar" dir="rtl" className="mt-0.5 text-[15px] leading-snug text-ink-muted">
             {p.nameAr}
@@ -101,12 +104,13 @@ export function ProductCard({ product: p, priority = false }: { product: Product
   );
 }
 
-export function ProductGrid({ products, priorityCount = 0 }: { products: ProductCardData[]; priorityCount?: number }) {
+/** `headingLevel` is the level of each card's title: h2 when the page's h1 leads straight into the grid, h3 under a section heading. */
+export function ProductGrid({ products, priorityCount = 0, headingLevel }: { products: ProductCardData[]; priorityCount?: number; headingLevel?: "h2" | "h3" }) {
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 lg:grid-cols-3 xl:grid-cols-4">
       {products.map((p, i) => (
         <li key={p.id}>
-          <ProductCard product={p} priority={i < priorityCount} />
+          <ProductCard product={p} priority={i < priorityCount} headingLevel={headingLevel} />
         </li>
       ))}
     </ul>

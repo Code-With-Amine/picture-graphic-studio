@@ -1,6 +1,6 @@
 import { getSupabaseEnv } from "@/lib/env";
 
-/** The four Supabase Storage buckets created by the migrations. */
+/** The Supabase Storage buckets created by the migrations. */
 export const BUCKETS = {
   /** Public. Gallery + preview artwork, web-sized. */
   productImages: "product-images",
@@ -10,6 +10,8 @@ export const BUCKETS = {
   brandAssets: "brand-assets",
   /** Public but unlistable. Optional customer mockups under random UUID folders. */
   customerPreviews: "customer-previews",
+  /** PRIVATE. Prepared artwork, vectors, cut paths, mockups and generated print files; administrators only. */
+  printProduction: "print-production",
 } as const;
 
 export type BucketId = (typeof BUCKETS)[keyof typeof BUCKETS];

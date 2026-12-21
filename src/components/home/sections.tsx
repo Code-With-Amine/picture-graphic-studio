@@ -205,7 +205,7 @@ export async function DiscoverGallery() {
         <div className="mt-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h3 className="h-section text-3xl sm:text-4xl">{featured.items.length > 0 ? "Featured and new" : "New in the shop"}</h3>
-            <Link href="/products?sort=newest" className="inline-flex items-center gap-1.5 rounded-full text-sm font-semibold text-ink-soft hover:text-ink">
+            <Link href="/products?sort=newest" className="inline-flex min-h-9 items-center gap-1.5 rounded-full text-sm font-semibold text-ink-soft hover:text-ink">
               View all new pieces <ArrowRightIcon size={15} />
             </Link>
           </div>

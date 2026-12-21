@@ -3,6 +3,8 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
+import { galleryGap } from "@/lib/admin/gallery";
+import { purgeProductProduction } from "@/lib/admin/production-files";
 import { describeDbError, type ActionFailure } from "@/lib/admin/errors";
 import { fieldErrors, productSchema } from "@/lib/admin/schemas";
 import { BUCKETS } from "@/lib/storage";
@@ -51,11 +53,16 @@ export async function deleteProduct(formData: FormData): Promise<void> {
   if (!UUID.test(id)) back("That product could not be found.");
 
   const { data, error } = await supabase.rpc("admin_delete_product", { p_id: id });
-  if (error) back(`Could not delete the product: ${error.message}`);
+  if (error) {
+    // Print jobs keep the exact artwork version they were made with, so a product they use stays.
+    if (error.code === "23503") back("This product's approved artwork is used by print jobs, so it cannot be deleted. Unpublish it instead.");
+    back(`Could not delete the product: ${error.message}`);
+  }
 
   const paths = data as { image_paths?: string[]; design_paths?: string[] } | null;
   if (paths?.image_paths?.length) await supabase.storage.from(BUCKETS.productImages).remove(paths.image_paths);
   if (paths?.design_paths?.length) await supabase.storage.from(BUCKETS.productDesigns).remove(paths.design_paths);
+  await purgeProductProduction(supabase, id);
 
   updateTag("catalog");
   back("Product deleted.");
@@ -82,7 +89,15 @@ export async function setPublished(formData: FormData): Promise<void> {
   if (error) back(`Could not update the product: ${error.message}`);
 
   updateTag("catalog");
-  back(publish ? "Product published." : "Product moved back to drafts.");
+  // Publishing from the list stays possible, but never silently: say when the print artwork is not ready.
+  let note = "";
+  if (publish) {
+    const approved = await supabase.from("product_artwork_versions").select("id", { count: "exact", head: true }).eq("product_id", id).eq("status", "approved");
+    if (!approved.error && !approved.count) note = " Heads up: it has no approved print artwork yet, so orders for it cannot be turned into print files until you prepare and approve it.";
+    const gap = await galleryGap(supabase, id);
+    if (gap) note += ` Heads up: ${gap}, so visitors only see the pictures you uploaded.`;
+  }
+  back(publish ? `Product published.${note}` : "Product moved back to drafts.");
 }
 
 export async function setFeatured(formData: FormData): Promise<void> {

@@ -117,6 +117,355 @@ export type Database = {
         }
         Relationships: []
       }
+      print_job_files: {
+        Row: {
+          created_at: string
+          format: string | null
+          id: string
+          job_id: string
+          kind: string
+          mime_type: string | null
+          name: string
+          pages: number | null
+          path: string
+          sha256: string
+          size_bytes: number | null
+          valid: boolean
+          validation: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          format?: string | null
+          id?: string
+          job_id: string
+          kind: string
+          mime_type?: string | null
+          name: string
+          pages?: number | null
+          path: string
+          sha256: string
+          size_bytes?: number | null
+          valid?: boolean
+          validation?: Json | null
+        }
+        Update: {
+          created_at?: string
+          format?: string | null
+          id?: string
+          job_id?: string
+          kind?: string
+          mime_type?: string | null
+          name?: string
+          pages?: number | null
+          path?: string
+          sha256?: string
+          size_bytes?: number | null
+          valid?: boolean
+          validation?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_job_files_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "print_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      print_job_lines: {
+        Row: {
+          artwork_version_id: string | null
+          created_at: string
+          height_mm: number | null
+          id: string
+          job_id: string
+          kind: string
+          line_no: number
+          material: string
+          problem: string | null
+          product_id: string | null
+          product_name: string
+          quantity: number
+          size_label: string
+          variant_id: string | null
+          width_mm: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          artwork_version_id?: string | null
+          created_at?: string
+          height_mm?: number | null
+          id?: string
+          job_id: string
+          kind: string
+          line_no: number
+          material?: string
+          problem?: string | null
+          product_id?: string | null
+          product_name: string
+          quantity: number
+          size_label?: string
+          variant_id?: string | null
+          width_mm?: number | null
+        }
+        Update: {
+          artwork_version_id?: string | null
+          created_at?: string
+          height_mm?: number | null
+          id?: string
+          job_id?: string
+          kind?: string
+          line_no?: number
+          material?: string
+          problem?: string | null
+          product_id?: string | null
+          product_name?: string
+          quantity?: number
+          size_label?: string
+          variant_id?: string | null
+          width_mm?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "print_job_lines_artwork_version_id_fkey"
+            columns: ["artwork_version_id"]
+            isOneToOne: false
+            referencedRelation: "product_artwork_versions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "print_job_lines_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "print_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "print_job_lines_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      print_jobs: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          note: string | null
+          reference: string
+          settings: NonNullable<Json>
+          sheet_choice: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          reference: string
+          settings?: NonNullable<Json>
+          sheet_choice?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          note?: string | null
+          reference?: string
+          settings?: NonNullable<Json>
+          sheet_choice?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      print_settings: {
+        Row: {
+          allow_rotation: boolean
+          cutline: NonNullable<Json>
+          default_sheet: string
+          id: boolean
+          job_slug: boolean
+          margin_mm: number
+          max_dpi: number
+          min_spacing_mm: number
+          rotation_step_deg: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          allow_rotation?: boolean
+          cutline?: NonNullable<Json>
+          default_sheet?: string
+          id?: boolean
+          job_slug?: boolean
+          margin_mm?: number
+          max_dpi?: number
+          min_spacing_mm?: number
+          rotation_step_deg?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          allow_rotation?: boolean
+          cutline?: NonNullable<Json>
+          default_sheet?: string
+          id?: boolean
+          job_slug?: boolean
+          margin_mm?: number
+          max_dpi?: number
+          min_spacing_mm?: number
+          rotation_step_deg?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      product_artwork_versions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          config: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          cutline_path: string | null
+          has_alpha: boolean | null
+          height_mm: number | null
+          id: string
+          kind: string
+          mockups: NonNullable<Json>
+          original_bytes: number | null
+          original_height_px: number | null
+          original_mime: string | null
+          original_name: string | null
+          original_path: string | null
+          original_sha256: string | null
+          original_width_px: number | null
+          outline_algorithm: number | null
+          outline_fingerprint: string | null
+          prepared_height_px: number | null
+          prepared_path: string | null
+          prepared_sha256: string | null
+          prepared_width_px: number | null
+          print_mode: string | null
+          print_mode_reason: string | null
+          processing: string
+          processing_error: string | null
+          product_id: string
+          review_note: string | null
+          source_kind: string | null
+          status: string
+          updated_at: string
+          vector_path: string | null
+          vector_settings: Json | null
+          vector_sha256: string | null
+          vector_stats: Json | null
+          version: number
+          width_mm: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          config?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          cutline_path?: string | null
+          has_alpha?: boolean | null
+          height_mm?: number | null
+          id?: string
+          kind?: string
+          mockups?: NonNullable<Json>
+          original_bytes?: number | null
+          original_height_px?: number | null
+          original_mime?: string | null
+          original_name?: string | null
+          original_path?: string | null
+          original_sha256?: string | null
+          original_width_px?: number | null
+          outline_algorithm?: number | null
+          outline_fingerprint?: string | null
+          prepared_height_px?: number | null
+          prepared_path?: string | null
+          prepared_sha256?: string | null
+          prepared_width_px?: number | null
+          print_mode?: string | null
+          print_mode_reason?: string | null
+          processing?: string
+          processing_error?: string | null
+          product_id: string
+          review_note?: string | null
+          source_kind?: string | null
+          status?: string
+          updated_at?: string
+          vector_path?: string | null
+          vector_settings?: Json | null
+          vector_sha256?: string | null
+          vector_stats?: Json | null
+          version?: number
+          width_mm?: number | null
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          config?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          cutline_path?: string | null
+          has_alpha?: boolean | null
+          height_mm?: number | null
+          id?: string
+          kind?: string
+          mockups?: NonNullable<Json>
+          original_bytes?: number | null
+          original_height_px?: number | null
+          original_mime?: string | null
+          original_name?: string | null
+          original_path?: string | null
+          original_sha256?: string | null
+          original_width_px?: number | null
+          outline_algorithm?: number | null
+          outline_fingerprint?: string | null
+          prepared_height_px?: number | null
+          prepared_path?: string | null
+          prepared_sha256?: string | null
+          prepared_width_px?: number | null
+          print_mode?: string | null
+          print_mode_reason?: string | null
+          processing?: string
+          processing_error?: string | null
+          product_id?: string
+          review_note?: string | null
+          source_kind?: string | null
+          status?: string
+          updated_at?: string
+          vector_path?: string | null
+          vector_settings?: Json | null
+          vector_sha256?: string | null
+          vector_stats?: Json | null
+          version?: number
+          width_mm?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_artwork_versions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_collections: {
         Row: {
           collection_id: string
@@ -433,7 +782,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_approve_artwork_version: {
+        Args: { p_version_id: string }
+        Returns: Json
+      }
+      admin_create_print_job: { Args: { p: Json }; Returns: Json }
       admin_delete_product: { Args: { p_id: string }; Returns: Json }
+      admin_pin_print_job_line: { Args: { p_line_id: string }; Returns: Json }
       admin_setup_status: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_upsert_product: { Args: { p: Json }; Returns: Json }
       claim_first_admin: { Args: { p_code: string }; Returns: undefined }

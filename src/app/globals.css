@@ -209,7 +209,8 @@ body {
     background-position: 100% 50%;
   }
   .text-gold-foil {
-    background: linear-gradient(100deg, #8a6a24, #c9a15a 40%, #8a6a24 70%);
+    /* Highlight kept at 3.2 : 1 on cream (large numerals need 3 : 1). */
+    background: linear-gradient(100deg, #735619, #a9803a 42%, #735619 72%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

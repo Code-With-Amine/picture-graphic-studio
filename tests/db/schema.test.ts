@@ -47,11 +47,12 @@ afterAll(async () => {
 });
 
 describe("migrations", () => {
-  it("create every table, the single settings row and the four buckets", async () => {
+  it("create every table, the single settings row and the five buckets", async () => {
     const tables = await db.query<{ table_name: string }>(
       `select table_name from information_schema.tables where table_schema = 'public' order by 1`,
     );
-    expect(tables.rows.map((r) => r.table_name)).toEqual([
+    const PRINT_TABLES = ["print_job_files", "print_job_lines", "print_jobs", "print_settings", "product_artwork_versions"];
+    expect(tables.rows.map((r) => r.table_name).filter((n) => !PRINT_TABLES.includes(n))).toEqual([
       "admin_profiles",
       "categories",
       "collections",
@@ -70,6 +71,7 @@ describe("migrations", () => {
     expect(buckets.rows).toEqual([
       { id: "brand-assets", public: true },
       { id: "customer-previews", public: true },
+      { id: "print-production", public: false },
       { id: "product-designs", public: false },
       { id: "product-images", public: true },
     ]);
@@ -81,7 +83,7 @@ describe("migrations", () => {
          from pg_class c join pg_namespace n on n.oid = c.relnamespace
         where n.nspname = 'public' and c.relkind = 'r' order by 1`,
     );
-    expect(res.rows.length).toBe(9);
+    expect(res.rows.length).toBe(14);
     expect(res.rows.filter((r) => !r.relrowsecurity)).toEqual([]);
   });
 });

@@ -2,6 +2,9 @@ import type { CSSProperties, ReactNode } from "react";
 
 export type PrintFrame = "none" | "oak" | "ink" | "white";
 
+/** A caller that positions the print itself (absolute, fixed, sticky) must not be overridden by our own `relative`. */
+const SELF_POSITIONED = /(^|\s)(absolute|fixed|sticky|relative)(\s|$)/;
+
 const FRAMES: Record<Exclude<PrintFrame, "none">, string> = {
   oak: "bg-[linear-gradient(135deg,#ecd8ab,#c9a466_42%,#e5c993_70%,#b8935a)]",
   ink: "bg-[linear-gradient(135deg,#353841,#17191e_55%,#2a2d35)]",
@@ -37,7 +40,7 @@ export function Print({
     </div>
   );
   return (
-    <div className={`relative ${className}`} style={style}>
+    <div className={`${SELF_POSITIONED.test(className) ? "" : "relative"} ${className}`} style={style}>
       {frame === "none" ? (
         <div className="relative rounded-[3px] shadow-float ring-1 ring-ink/5">{sheet}</div>
       ) : (

@@ -91,7 +91,7 @@ export async function ProductBrowser({
 
           {result.items.length > 0 ? (
             <>
-              <ProductGrid products={result.items} priorityCount={4} />
+              <ProductGrid products={result.items} priorityCount={4} headingLevel="h2" />
               <Pagination page={result.page} pageCount={result.pageCount} hrefFor={(page) => productsHref(basePath, filters, { page })} />
             </>
           ) : anyFilter ? (

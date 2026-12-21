@@ -61,7 +61,8 @@ function shrink(src: ImageBitmap, w: number, h: number): Surface {
   return cur as Surface;
 }
 
-export async function decodeToBase(blob: Blob): Promise<BaseImage> {
+/** `maxPixels` lets callers that print (not just trace) keep more of the picture than the engine's 4 MP working copy. */
+export async function decodeToBase(blob: Blob, maxPixels: number = MAX_BASE_PIXELS): Promise<BaseImage> {
   // Header check first.
   const head = new Uint8Array(await blob.slice(0, 64 * 1024).arrayBuffer());
   const dims = readImageSize(head);
@@ -90,8 +91,8 @@ export async function decodeToBase(blob: Blob): Promise<BaseImage> {
   try {
     let w = nativeWidth;
     let h = nativeHeight;
-    if (w * h > MAX_BASE_PIXELS) {
-      const k = Math.sqrt(MAX_BASE_PIXELS / (w * h));
+    if (w * h > maxPixels) {
+      const k = Math.sqrt(maxPixels / (w * h));
       w = Math.max(1, Math.round(w * k));
       h = Math.max(1, Math.round(h * k));
     }

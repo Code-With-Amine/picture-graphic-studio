@@ -76,7 +76,7 @@ export async function Footer() {
   return (
     <footer className="relative mt-24 overflow-hidden border-t border-ink/[0.07] bg-[#efe8da] text-ink">
       <div className="grain pointer-events-none absolute inset-0 opacity-80" aria-hidden="true" />
-      <FooterOrbit className="pointer-events-none absolute -right-48 -top-6 w-[34rem] max-w-none opacity-90 sm:-right-28 sm:w-[40rem] lg:-right-16 lg:-top-10 lg:w-[46rem]" />
+      <FooterOrbit className="pointer-events-none absolute -right-48 -top-14 w-[34rem] max-w-none opacity-90 sm:-right-10 sm:top-6 sm:w-[22rem] lg:-right-32 lg:-top-10 lg:w-[40rem] xl:-right-16 xl:w-[46rem]" />
 
       <div className="container-page relative pb-12 pt-16 sm:pt-20">
         <Logo variant="badge" name={s.storeName} logoUrl={s.logoUrl} />
@@ -117,7 +117,7 @@ export async function Footer() {
             <ul className="mt-4 space-y-3 text-[15px]">
               {s.whatsappNumber && (
                 <li>
-                  <a href={`https://wa.me/${s.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-2 ${linkClass}`}>
+                  <a href={`https://wa.me/${s.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className={`inline-flex min-h-8 items-center gap-2 ${linkClass}`}>
                     <WhatsAppIcon size={18} /> WhatsApp
                   </a>
                 </li>
@@ -157,7 +157,7 @@ export async function Footer() {
           <p className="text-pretty">
             © {s.storeName}. Prices are in Moroccan dirhams (MAD). Your cart stays in this browser — there are no accounts and no card payments on this site.
           </p>
-          <a href="#top" className="shrink-0 font-medium text-ink-soft transition hover:text-ink">
+          <a href="#top" className="inline-flex min-h-9 shrink-0 items-center font-medium text-ink-soft transition hover:text-ink">
             Back to top ↑
           </a>
         </div>

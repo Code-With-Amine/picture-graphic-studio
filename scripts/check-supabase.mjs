@@ -17,6 +17,13 @@ const record = (status, title, detail = "") => results.push({ status, title, det
 const ok = (t, d) => record("ok", t, d);
 const warn = (t, d) => record("warn", t, d);
 const bad = (t, d) => record("bad", t, d);
+// A slow or unreachable project ends with a report of what was checked, not a stack trace.
+const giveUp = (error) => {
+  bad("Supabase answers in time", `${error.name}: ${error.message}. The checks after this point did not run; run the check again.`);
+  report();
+};
+process.on("uncaughtException", giveUp);
+process.on("unhandledRejection", giveUp);
 
 async function call(path, init = {}) {
   const res = await fetch(`${url}${path}`, {
@@ -101,11 +108,22 @@ if (schemaApplied) {
   else bad("Anonymous visitors cannot claim admin", `unexpected HTTP ${claim.status}`);
 }
 
+// 3b. Print production (migration 20261220120000) ------------------------------
+// Administrator-only tables: a visitor may be refused or see an empty list, never rows. A table that
+// does not exist yet means `npm run db:push` has not been run since that migration was added.
+const printTables = ["print_settings", "product_artwork_versions", "print_jobs", "print_job_lines", "print_job_files"];
+for (const table of printTables) {
+  const res = await call(`/rest/v1/${table}?select=*&limit=1`);
+  if (hasCode(res.body, "PGRST205")) bad(`Table ${table}`, "not found — the print production migration is not applied yet (npm run db:push)");
+  else if (res.status === 200 && Array.isArray(res.body) && res.body.length > 0) bad(`Table ${table}`, "ANONYMOUS VISITORS CAN READ ROWS — fix RLS immediately");
+  else ok(`Table ${table}`, res.status === 200 ? "no rows visible to visitors" : "denied to visitors");
+}
+
 // 4. Storage buckets exist and are protected ------------------------------------
 // An anonymous upload to an invalid path must fail for a protected bucket that
 // exists ("row-level security" / mime / size), and says "Bucket not found"
 // otherwise. Nothing can be created by this probe.
-for (const bucket of ["product-images", "product-designs", "brand-assets", "customer-previews"]) {
+for (const bucket of ["product-images", "product-designs", "brand-assets", "customer-previews", "print-production"]) {
   const res = await call(`/storage/v1/object/${bucket}/__probe__/probe.txt`, {
     method: "POST",
     headers: { "Content-Type": "text/plain" },

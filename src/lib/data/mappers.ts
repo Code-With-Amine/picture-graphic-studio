@@ -1,3 +1,4 @@
+import { isGeneratedPath } from "@/lib/gallery/kinds";
 import { BUCKETS, publicUrl } from "@/lib/storage";
 import type { CategoryRow, CollectionRow, ProductImageRow, ProductRow, ProductVariantRow, StoreSettingsRow } from "@/lib/supabase/rows";
 import type { ProductCardData, ProductDetailData, ProductImage, ProductVariant, StoreSettings, Taxon } from "./types";
@@ -132,7 +133,7 @@ export function mapDetail(row: DetailRow, now: number): ProductDetailData {
   const card = mapCard(row, now);
   const images: ProductImage[] = [...(row.product_images ?? [])].sort(byOrder).flatMap((img) => {
     const url = publicUrl(BUCKETS.productImages, img.path);
-    return url ? [{ id: img.id, url, alt: img.alt_text || row.name }] : [];
+    return url ? [{ id: img.id, url, alt: img.alt_text || row.name, generated: isGeneratedPath(img.path) }] : [];
   });
   const variants: ProductVariant[] = [...(row.product_variants ?? [])].sort(byOrder).map((v) => ({
     id: v.id,

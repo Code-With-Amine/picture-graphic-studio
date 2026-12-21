@@ -10,7 +10,7 @@ function NavList({ label, items }: { label: string; items: { href: string; text:
   if (items.length === 0) return null;
   return (
     <nav aria-label={label}>
-      <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">{label}</h3>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-muted">{label}</p>
       <ul className="mt-3 space-y-0.5">
         {items.map((item) => (
           <li key={item.href}>
