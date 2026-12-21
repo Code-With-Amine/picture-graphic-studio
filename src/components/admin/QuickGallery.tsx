@@ -17,8 +17,8 @@ const btn = "inline-flex h-11 items-center rounded-full bg-ink px-6 text-sm font
 const btn2 = "inline-flex h-10 items-center rounded-full border border-ink/15 bg-paper-white px-5 text-sm font-semibold transition hover:border-ink/35 hover:bg-white disabled:pointer-events-none disabled:opacity-50";
 
 /**
- * One-click shop pictures for a product, made from the photo it already has: a framed poster, the poster on a wall,
- * a close-up and a styled room (or the die-cut sticker on a laptop, a phone and a notebook). Nothing is shown to
+ * One-click shop pictures for a product, made from the photo it already has: a framed poster, a close-up, and the
+ * poster placed into the administrator's real scene photos on a wall and on a desk or shelf (or the die-cut sticker on a laptop, a phone and a notebook). Nothing is shown to
  * visitors until the administrator looks at the preview and saves.
  */
 export function QuickGallery({ productId, name, kind, images, sizesMm, isPublished, autoRun }: { productId: string; name: string; kind: "poster" | "sticker"; images: FormImage[]; sizesMm: number[]; isPublished: boolean; autoRun: boolean }) {
@@ -146,7 +146,7 @@ export function QuickGallery({ productId, name, kind, images, sizesMm, isPublish
   const preview: ProductImage[] = pics.map((p, i) => ({ id: `p-${p.kind}`, url: urls[i] ?? "", alt: galleryAlt(name, p.kind), generated: true })).filter((p) => p.url);
 
   return (
-    <Card title="Shop pictures" description={kind === "poster" ? "Makes the framed poster, the wall picture, a close-up and a styled room from this product's photo. The photo itself is never changed." : "Makes the die-cut sticker picture and the laptop, phone and notebook pictures from this product's photo. The photo itself is never changed."}>
+    <Card title="Shop pictures" description={kind === "poster" ? "Makes the framed poster, a close-up, and the poster hung in two real room photographs (a bedroom, a desk, a shelf or a sideboard). The photo itself is never changed." : "Makes the die-cut sticker picture and the laptop, phone and notebook pictures from this product's photo. The photo itself is never changed."}>
       <div className="space-y-4">
         {missing.length === 0 ? (
           <Notice tone="info">All {plan.length} generated pictures are in the shop gallery ({generated.length} saved). Make them again below if you changed the photo.</Notice>

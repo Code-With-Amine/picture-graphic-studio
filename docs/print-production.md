@@ -125,3 +125,13 @@ Visitors only ever see rows in `product_images`, so generated pictures are saved
 - **Frame:** one slim black frame, sized to each poster's own proportions. The artwork fills it edge to edge: no mat, no white margin, nothing cropped or stretched. The bar is always the same fraction of the short side, so every poster has the same frame.
 - **Served directly:** generated pictures bypass the Next image optimizer (they are already final size). The optimizer's upstream timeout was shorter than the download on a slow link.
 - **Guard:** publishing a poster or sticker with an incomplete gallery is refused, or needs an explicit "publish anyway".
+
+### Room photographs (the "on the wall" and second room pictures)
+
+The two room pictures are made from REAL photographs that ship with the app, not drawings.
+
+- **Four built-in scenes** in `public/scenes` (bedroom, sideboard, desk, shelf). The poster spot (four corners) and shadow side of each were marked once in `src/lib/gallery/scenes.ts`; the light comes from the left in all four, so shadows fall right. Nothing is uploaded or configured by the administrator.
+- **Rotation:** an artwork's hash picks its wall picture's room, and its second picture uses a different room (half the list apart). The same artwork always gets the same two rooms; different artworks start at different rooms. The first scene (bedroom) is the default if the hash is unusable.
+- **Placement:** `lib/gallery/photo-scene.ts` warps the framed poster to the marked corners (perspective), casts a soft and a contact shadow, then matches the room's brightness, colour and grain. The poster's picture is never altered. Posters of any shape are fitted inside the marked spot.
+- **Adding or replacing a scene:** put a 4:5 photo in `public/scenes`, add an entry to `BUILT_IN_SCENES` with its four corners (0..1 of the photo), and `tests/gallery/scenes.test.ts` checks the file exists and the spot is usable.
+- **Licences:** the photographs were supplied by the owner of the shop; keep their licence terms with them.

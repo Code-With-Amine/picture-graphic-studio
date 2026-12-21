@@ -5,6 +5,7 @@ import { Card, Notice } from "@/components/admin/ui";
 import { ProductGallery } from "@/components/shop/ProductGallery";
 import type { FrameColor } from "@/lib/gallery/frame";
 import { renderGalleryPicture, type GallerySource } from "@/lib/gallery/generate";
+import { loadPosterScenes } from "@/lib/gallery/scene-library";
 import { galleryAlt, galleryPath, galleryPlan, missingGalleryKinds, orderGallery, type GalleryKind } from "@/lib/gallery/kinds";
 import { hashString } from "@/lib/gallery/kit";
 import { posterArtCanvas } from "@/lib/gallery/source";
@@ -46,19 +47,20 @@ export function GalleryStage({ ctx }: { ctx: WizardCtx }) {
   const ready = ctx.kind === "sticker" ? !!work.prep : !!work.posterRaster;
   const seed = hashString(row.prepared_sha256 ?? row.original_sha256 ?? ctx.productId);
 
-  function source(): GallerySource {
+  async function source(): Promise<GallerySource> {
     if (ctx.kind === "sticker") {
       const sticker = ctx.config.sticker ?? DEFAULT_STICKER_CONFIG;
       return { product: "sticker", decal: stickerDecal({ artwork: work.prep!.artwork, outlines: work.prep!.outlines, borderColor: sticker.borderColor }), seed };
     }
-    return { product: "poster", art: posterArtCanvas(work.posterRaster!), seed, frameColor: work.frameColor };
+    const scenes = await loadPosterScenes(seed);
+    return { product: "poster", art: posterArtCanvas(work.posterRaster!), seed, frameColor: work.frameColor, scenes };
   }
 
   async function generate(kinds: GalleryKind[]) {
     setError(null);
     setSaved(null);
     try {
-      const src = source();
+      const src = await source();
       let next: GalleryDraft[] = [...ctx.work.gallery];
       for (const kind of kinds) {
         setBusy(`Rendering “${plan.find((p) => p.kind === kind)!.label}”…`);

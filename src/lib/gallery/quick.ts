@@ -9,6 +9,7 @@ import { DEFAULT_STICKER_CONFIG, type Raster } from "@/lib/print/types";
 import type { PrintWorkerClient } from "@/lib/print/worker/client";
 import { hashString } from "./kit";
 import type { GallerySource } from "./generate";
+import { loadPosterScenes } from "./scene-library";
 import { posterArtCanvas } from "./source";
 
 export async function fetchPhoto(url: string): Promise<Blob> {
@@ -25,7 +26,10 @@ export async function posterSource(photo: Blob, seedKey: string): Promise<Galler
   c.getContext("2d")!.drawImage(bmp, 0, 0);
   bmp.close();
   const raster: Raster = { width: c.width, height: c.height, data: c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data };
-  return { product: "poster", art: posterArtCanvas(raster), seed: hashString(seedKey) };
+  const seed = hashString(seedKey);
+  // the wall and lifestyle pictures use the built-in room photographs
+  const scenes = await loadPosterScenes(seed);
+  return { product: "poster", art: posterArtCanvas(raster), seed, scenes };
 }
 
 export interface StickerAnalysis {

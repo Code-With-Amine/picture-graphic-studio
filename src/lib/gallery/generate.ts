@@ -9,7 +9,9 @@ import type { Decal } from "@/lib/print/mockup/decal";
 import type { FrameColor } from "./frame";
 import { GALLERY_SIZE, type GalleryKind } from "./kinds";
 import { canvasToJpeg } from "./kit";
-import { renderPosterDetail, renderPosterFrame, renderPosterLifestyle, renderPosterWall } from "./poster-scenes";
+import { renderPhotoScene } from "./photo-scene";
+import { renderPosterDetail, renderPosterFrame } from "./poster-scenes";
+import type { SceneSpec } from "./scenes";
 import { renderStickerHero } from "./sticker-scenes";
 
 export interface GalleryPicture {
@@ -22,8 +24,21 @@ export interface GalleryPicture {
   note?: string;
 }
 
+/** A scene photograph with its marked poster spot, already loaded. */
+export interface LoadedScene {
+  spec: SceneSpec;
+  photo: HTMLCanvasElement;
+}
+/** The two rooms (real photographs) a poster is shown in. */
+export interface PosterScenes {
+  wall: LoadedScene;
+  lifestyle: LoadedScene;
+}
+
 export interface PosterSource {
   product: "poster";
+  /** The room photographs for the wall and lifestyle pictures. */
+  scenes: PosterScenes;
   /** The artwork, whole. */
   art: HTMLCanvasElement;
   seed: number;
@@ -49,7 +64,11 @@ export async function renderGalleryPicture(kind: GalleryKind, source: GallerySou
   const { width, height } = GALLERY_SIZE;
   if (source.product === "poster") {
     const input = { art: source.art, seed: source.seed, frameColor: source.frameColor };
-    const canvas = kind === "poster-frame" ? renderPosterFrame(input) : kind === "poster-wall" ? renderPosterWall(input) : kind === "poster-detail" ? renderPosterDetail(input) : kind === "poster-lifestyle" ? renderPosterLifestyle(input) : null;
+    const room = (place: "wall" | "lifestyle") => {
+      const s = source.scenes[place];
+      return renderPhotoScene({ photo: s.photo, spec: s.spec, art: source.art, frameColor: source.frameColor, seed: source.seed });
+    };
+    const canvas = kind === "poster-frame" ? renderPosterFrame(input) : kind === "poster-wall" ? room("wall") : kind === "poster-detail" ? renderPosterDetail(input) : kind === "poster-lifestyle" ? room("lifestyle") : null;
     if (!canvas) throw new Error(`${kind} is not a poster picture.`);
     const blob = await canvasToJpeg(canvas, 0.9);
     return { kind, blob, width, height, sha256: await sha256Hex(new Uint8Array(await blob.arrayBuffer())) };

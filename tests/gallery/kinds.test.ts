@@ -25,7 +25,7 @@ describe("gallery paths", () => {
   it("gives posters four pictures and stickers four, each with alt text that names the product", () => {
     expect(galleryPlan("poster").map((k) => k.kind)).toEqual(["poster-frame", "poster-wall", "poster-detail", "poster-lifestyle"]);
     expect(galleryPlan("sticker").map((k) => k.kind)).toEqual(["sticker-hero", "sticker-laptop", "sticker-phone", "sticker-notebook"]);
-    expect(galleryAlt("Better Call Saul", "poster-wall")).toBe("Better Call Saul: framed poster on a living-room wall");
+    expect(galleryAlt("Better Call Saul", "poster-wall")).toBe("Better Call Saul: framed poster hung in a real room");
   });
 });
 

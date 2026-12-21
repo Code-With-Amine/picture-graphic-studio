@@ -29,9 +29,9 @@ export interface GalleryKindInfo {
 
 export const GALLERY_KINDS: readonly GalleryKindInfo[] = [
   { kind: "poster-frame", product: "poster", label: "Framed poster", caption: "framed poster" },
-  { kind: "poster-wall", product: "poster", label: "On the wall", caption: "framed poster on a living-room wall" },
+  { kind: "poster-wall", product: "poster", label: "On the wall", caption: "framed poster hung in a real room" },
   { kind: "poster-detail", product: "poster", label: "Print detail", caption: "close-up of the print quality" },
-  { kind: "poster-lifestyle", product: "poster", label: "Lifestyle", caption: "framed poster in a styled room" },
+  { kind: "poster-lifestyle", product: "poster", label: "Lifestyle", caption: "framed poster in a second real room" },
   { kind: "sticker-hero", product: "sticker", label: "Die-cut sticker", caption: "die-cut sticker" },
   { kind: "sticker-laptop", product: "sticker", label: "On a laptop", caption: "sticker on a laptop" },
   { kind: "sticker-phone", product: "sticker", label: "On a phone", caption: "sticker on a smartphone" },
